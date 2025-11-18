@@ -1,0 +1,44 @@
+package com.example.marketing.service;
+
+import java.util.HashSet;
+import java.util.NoSuchElementException;
+import java.util.Set;
+
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
+
+import com.example.marketing.dto.UserRequest;
+import com.example.marketing.dto.UserResponse;
+import com.example.marketing.mapper.UserMapper;
+import com.example.marketing.model.Role;
+import com.example.marketing.model.User;
+import com.example.marketing.repository.RoleRepository;
+import com.example.marketing.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class UserService implements UserDetailsService {
+
+	private final UserRepository userRepository;
+	private final RoleRepository roleRepository;
+
+	@Override
+	public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+		return userRepository.findByEmail(username)
+				.orElseThrow(() -> new UsernameNotFoundException("User not found"));
+	}
+
+	public UserResponse create(UserRequest request) {
+		String role = request.getRole();
+		Role userRole = roleRepository.findByRoleName(role).orElseThrow(() -> new NoSuchElementException("Authority not present"));
+		Set<Role> authorities = new HashSet<>();
+		authorities.add(userRole);
+		User user = UserMapper.toEntity(request);
+		user.setAuthorities(authorities);
+		User saved = userRepository.save(user);
+		return UserMapper.toResponse(saved);
+	}
+}

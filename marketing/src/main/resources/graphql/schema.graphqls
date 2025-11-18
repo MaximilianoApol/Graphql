@@ -1,0 +1,38 @@
+schema {
+    query: Query
+}
+
+type AuthorResponse {
+    authorApiId: Int
+    username: String
+    verified: Boolean
+    follower: Int
+    priority: Boolean
+    firstRegistrationDate: String
+}
+
+input AuthorRequest {
+    username: String
+    verified: Boolean
+    follower: Int
+    priority: Boolean
+}
+
+type Query {
+
+    # Obtener todos paginados
+    getAll(page: Int, pageSize: Int): [AuthorResponse]
+
+    # Buscar por ID
+    findById(authorApiId: Int!): AuthorResponse
+
+    # Buscar por username (like)
+    searchByUsername(search: String!): [AuthorResponse]
+
+    # Ordenar por seguidores con paginación
+    getAllOrderByFollowers(page: Int, pageSize: Int): [AuthorResponse]
+
+    # Buscar por rango de followerCount con paginación
+    findByFollowerCountRange(min: Int!, max: Int!, page: Int, pageSize: Int): [AuthorResponse]
+}
+
